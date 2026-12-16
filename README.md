@@ -1,74 +1,238 @@
-# Entre Líneas — Biblioteca de medianoche
 
-Aplicación Full Stack para descubrir libros de Open Library, guardar lecturas
-y recibir recomendaciones automáticas según los gustos de cada cuenta.
+<div align="center">
 
-## Experiencia
+<br>
 
-- **Inicio / Para ti:** al iniciar sesión, consulta automáticamente nuevos
-  títulos según los intereses guardados en el perfil.
-- **Descubrir:** combina hasta tres géneros y consulta el catálogo público.
-- **Mi estante:** conserva los libros que la persona guarda.
-- **Mis gustos:** permite editar o limpiar las preferencias de lectura.
-- **Acceso y registro:** crea una cuenta local y mantiene la sesión entre visitas.
+<img src="https://img.shields.io/badge/ENTRE_LÍNEAS-BIBLIOTECA_DIGITAL-542D35?style=flat-square&labelColor=21191B" />
 
-La interfaz usa un tema gótico moderno, fotografías de ambiente, portadas de
-libros y animaciones que respetan la preferencia de movimiento reducido del
-navegador.
+<br><br>
 
-## Arquitectura
+# ENTRE LÍNEAS
+
+### Biblioteca de medianoche
+
+*Hay historias que encuentras. Otras te encuentran a ti.*
+
+Una biblioteca digital donde descubrir libros, explorar nuevos géneros y construir una colección personal.
+
+<br>
+
+[Explorar el proyecto](#la-experiencia) · [Tecnologías](#tecnologías) · [Arquitectura](#arquitectura) · [Instalación](#ejecutar-localmente)
+
+<br>
+
+</div>
+
+---
+
+<div align="center">
+
+<sub>01 / EL PROYECTO</sub>
+
+## La experiencia de leer, a tu manera.
+
+</div>
+
+Entre Líneas es una aplicación web Full Stack desarrollada para explorar el catálogo de Open Library y organizar lecturas desde un espacio personal.
+
+La aplicación combina descubrimiento de libros, recomendaciones por intereses y gestión de favoritos en una interfaz de inspiración gótica y editorial.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**01 — PARA TI**
+
+Una selección de libros basada en los intereses guardados en cada cuenta.
+
+</td>
+<td width="50%" valign="top">
+
+**02 — DESCUBRIR**
+
+Búsqueda de libros mediante la combinación de hasta tres géneros literarios.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**03 — MI ESTANTE**
+
+Una colección personal para guardar y consultar libros favoritos.
+
+</td>
+<td width="50%" valign="top">
+
+**04 — MIS GUSTOS**
+
+Gestión de preferencias para personalizar las recomendaciones.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+<sub>CUENTAS PERSONALES · CATÁLOGO EXTERNO · RECOMENDACIONES · FAVORITOS</sub>
+</div>
+
+---
+
+<div align="center">
+
+<sub>02 / STACK</sub>
+
+## Tecnologías
+
+Las herramientas utilizadas en el desarrollo.
+
+</div>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**FRONTEND**
+
+<img src="https://skillicons.dev/icons?i=react,js,vite" />
+
+React · JavaScript · JSX · Vite
+
+</td>
+<td width="50%" valign="top">
+
+**BACKEND**
+
+<img src="https://skillicons.dev/icons?i=nodejs,express" />
+
+Node.js · Express
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**DATABASE**
+
+<img src="https://skillicons.dev/icons?i=sqlite" />
+
+SQLite
+
+</td>
+<td width="50%" valign="top">
+
+**DEVELOPMENT TOOLS**
+
+<img src="https://skillicons.dev/icons?i=git,npm" />
+
+Git · npm
+
+</td>
+</tr>
+</table>
+
+**External service:** [Open Library API](https://openlibrary.org/)
+
+---
+
+<div align="center">
+
+<sub>03 / ESTRUCTURA</sub>
+
+## Arquitectura del proyecto
+
+</div>
+
+El proyecto separa la interfaz de usuario de la lógica del servidor, manteniendo responsabilidades diferenciadas entre frontend y backend.
 
 ```text
-punto_4/
-├── client/                 # Interfaz React + JSX + Vite
-├── server/                 # API REST en Express y acceso a SQLite
-├── package.json            # Scripts y dependencias del monorepo
+entre-lineas-biblioteca/
+│
+├── client/
+│   └── React + JSX + Vite
+│
+├── server/
+│   ├── API REST
+│   ├── autenticación
+│   └── data/
+│       └── users.sqlite
+│
+├── package.json
 └── README.md
 ```
 
-En desarrollo, Vite sirve el frontend en el puerto `5173` y Express la API en
-el `3001`; Vite reenvía `/api` al backend. Para el despliegue integrado,
-`npm run build` compila el frontend en `client/dist` y Express sirve tanto los
-archivos estáticos como la API desde el mismo puerto.
+| Capa | Responsabilidad |
+|:--|:--|
+| Client | Interfaz, componentes y navegación. |
+| Server | Rutas, autenticación y lógica de aplicación. |
+| SQLite | Persistencia de usuarios, preferencias y favoritos. |
+| Open Library | Consulta de libros y portadas. |
 
-## Cuenta y datos
+En desarrollo, Vite ejecuta el frontend en el puerto `5173`, mientras Express gestiona el backend en el puerto `3001`. Las solicitudes a `/api` se redirigen mediante el proxy de Vite.
 
-El registro solicita nombre, correo y contraseña. Express almacena perfiles,
-intereses y libros favoritos en la base de datos SQLite
-`server/data/users.sqlite`. En la primera ejecución, el servidor crea
-automáticamente el directorio, el archivo y las tablas necesarias; no hay que
-instalar ni configurar un servidor de base de datos. Cada instalación empieza
-con una base vacía y cada persona puede crear su propia cuenta.
+Para producción, Express sirve la API y los archivos compilados del frontend desde un mismo servidor.
 
-El archivo de la base de datos, la clave de sesión y los perfiles locales están
-excluidos de Git para no publicar cuentas ni datos privados. Por ello, al clonar
-el repositorio se obtiene el código que crea la base, no las cuentas guardadas
-en la computadora de otra persona. Si existe localmente el archivo anterior
-`server/data/users.json`, sus datos se importan automáticamente una sola vez y
-el archivo original se conserva como respaldo. Las contraseñas se almacenan
-como hashes `scrypt`, no como texto. La sesión usa una cookie
-firmada `HttpOnly` y `SameSite=Lax`; la clave local también se guarda dentro de
-`server/data/`. Las preferencias y libros favoritos se asocian a la cuenta y
-se conservan al reiniciar el servidor local.
+---
 
-Esta versión guarda la información **solo en la instalación local**; no
-sincroniza cuentas entre dispositivos y no incluye recuperación de contraseña.
-Para publicar la aplicación en Internet, configura una clave `SESSION_SECRET`
-segura mediante el entorno del servidor y almacena el archivo SQLite en un
-volumen persistente con copias de seguridad.
+<div align="center">
 
-## API propia
+<sub>04 / IMPLEMENTACIÓN</sub>
 
-- `GET /api/health`: comprueba que Express está activo.
-- `POST /api/auth/register`: crea una cuenta.
-- `POST /api/auth/login`: inicia sesión.
-- `POST /api/auth/logout`: cierra la sesión del navegador.
-- `GET /api/auth/me`: recupera la cuenta activa.
-- `PUT /api/auth/preferences`: guarda los intereses de lectura.
-- `POST /api/auth/favorites`: guarda o quita un libro de la estantería.
-- `POST /api/recommendations`: solicita recomendaciones para 1–3 intereses.
+## Decisiones técnicas
 
-Ejemplo de recomendación:
+</div>
+
+<details>
+<summary><strong>Autenticación y gestión de sesiones</strong></summary>
+
+- Registro e inicio de sesión de usuarios.
+- Contraseñas almacenadas mediante hashes `scrypt`.
+- Sesiones mediante cookies firmadas con opciones `HttpOnly` y `SameSite=Lax`.
+- Clave de sesión configurable mediante `SESSION_SECRET`.
+
+</details>
+
+<details>
+<summary><strong>Persistencia con SQLite</strong></summary>
+
+- Almacenamiento de cuentas, preferencias y libros favoritos.
+- Creación automática de la base de datos y sus tablas.
+- Persistencia de información entre reinicios del servidor.
+- Importación única de datos desde el antiguo archivo `users.json`, cuando está presente, conservando el archivo original como respaldo.
+
+</details>
+
+<details>
+<summary><strong>Integración con Open Library</strong></summary>
+
+La aplicación utiliza la Open Library Search API para consultar títulos según los géneros seleccionados por el usuario.
+
+- Consultas mediante el parámetro `subject`.
+- Combinación de uno a tres intereses.
+- Obtención de portadas mediante Open Library Covers.
+
+Recursos utilizados:
+
+- [Search API](https://openlibrary.org/search.json)
+- [Covers API](https://covers.openlibrary.org/)
+
+</details>
+
+<details>
+<summary><strong>API REST</strong></summary>
+
+| Método | Endpoint | Función |
+|:--|:--|:--|
+| GET | `/api/health` | Comprobar estado del servidor |
+| POST | `/api/auth/register` | Registrar usuario |
+| POST | `/api/auth/login` | Iniciar sesión |
+| POST | `/api/auth/logout` | Cerrar sesión |
+| GET | `/api/auth/me` | Consultar sesión |
+| PUT | `/api/auth/preferences` | Actualizar preferencias |
+| POST | `/api/auth/favorites` | Gestionar favoritos |
+| POST | `/api/recommendations` | Consultar recomendaciones |
+
+Ejemplo de datos enviados al endpoint de recomendaciones:
 
 ```json
 {
@@ -76,39 +240,54 @@ Ejemplo de recomendación:
 }
 ```
 
-Intereses aceptados: `fantasy`, `science-fiction`, `romance`, `mystery`,
-`history` y `adventure`.
+Géneros disponibles: `fantasy`, `science-fiction`, `romance`, `mystery`, `history` y `adventure`.
 
-## API externa
+</details>
 
-Se usa la Search API pública de Open Library, sin clave:
+---
 
-`https://openlibrary.org/search.json`
+<div align="center">
 
-Las búsquedas se realizan por materia (`subject`) desde el backend. Las
-portadas disponibles se cargan desde `https://covers.openlibrary.org/`.
+<sub>05 / CONFIGURACIÓN</sub>
 
-## Requisitos
+## Ejecutar localmente
 
-- Node.js compatible con Vite 8 (recomendado: Node 22.12 o posterior).
+</div>
+
+**Requisitos**
+
+- Node.js 22.12 o posterior.
 - npm.
-- Conexión a Internet para Open Library, portadas, fotografías y tipografías.
+- Conexión a internet para consultar Open Library y cargar recursos externos.
 
-## Ejecución local
+**1. Clonar el repositorio**
 
-Desde la carpeta `punto_4`:
+```bash
+git clone https://github.com/Valerie-709/entre-lineas-biblioteca.git
+cd entre-lineas-biblioteca
+```
+
+**2. Instalar dependencias**
 
 ```bash
 npm install
+```
+
+**3. Iniciar el entorno de desarrollo**
+
+```bash
 npm run dev
 ```
 
-Abre `http://localhost:5173/` y selecciona **Crear cuenta**. Vite inicia el
-frontend y Express inicia la API en `http://localhost:3001/`; la ruta de salud
-está en `http://localhost:3001/api/health`. La base SQLite se crea al iniciar
-Express.
+**4. Abrir en el navegador**
 
-Para validar y ejecutar el build integrado:
+```text
+http://localhost:5173/
+```
+
+La base de datos SQLite se crea automáticamente al iniciar el servidor. Desde la aplicación puedes registrar una cuenta y comenzar a guardar tus preferencias y favoritos.
+
+**Compilar y ejecutar**
 
 ```bash
 npm run lint
@@ -116,6 +295,73 @@ npm run build
 npm start
 ```
 
-`npm start` sirve la aplicación y la API en `http://localhost:3001/`. Crea una
-cuenta desde **Crear cuenta** para guardar tus intereses y recibir
-recomendaciones personalizadas al volver a **Para ti**.
+La versión integrada estará disponible en:
+
+```text
+http://localhost:3001/
+```
+
+---
+
+<div align="center">
+
+<sub>06 / DESARROLLO</sub>
+
+## Del frontend al backend
+
+</div>
+
+El desarrollo de Entre Líneas implicó trabajar en diferentes capas de una aplicación web:
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Desarrollo de interfaces**
+
+Construcción de componentes y organización de la experiencia de usuario con React.
+
+</td>
+<td width="50%" valign="top">
+
+**Lógica del servidor**
+
+Creación de rutas, manejo de solicitudes HTTP y autenticación con Express.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Bases de datos**
+
+Integración de SQLite para gestionar usuarios, preferencias y colecciones personales.
+
+</td>
+<td width="50%" valign="top">
+
+**Consumo de APIs**
+
+Integración de Open Library para consultar información de libros y generar recomendaciones.
+
+</td>
+</tr>
+</table>
+
+---
+
+<div align="center">
+
+<br>
+
+<img src="https://img.shields.io/badge/ENTRE_LÍNEAS-542D35?style=for-the-badge&labelColor=21191B" />
+
+<br><br>
+
+*Cada libro abre una puerta. Cada lector elige dónde entrar.*
+
+<sub>FULL STACK WEB DEVELOPMENT PROJECT</sub>
+
+<br><br>
+
+</div>
